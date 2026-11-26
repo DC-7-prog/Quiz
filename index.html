@@ -1,0 +1,678 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>QuizNesia — Belajar & Kuis Online</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg:#0a0a0f; --surface:#13131a; --surface2:#1c1c26;
+    --border:rgba(255,255,255,0.08); --border2:rgba(255,255,255,0.14);
+    --text:#f0eff8; --muted:#8885a0;
+    --accent:#7c6bff; --accent2:#5ef5c0; --danger:#ff5c7a; --warn:#ffb347;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;font-size:15px;line-height:1.6}
+
+  nav{display:flex;align-items:center;justify-content:space-between;padding:1.1rem 2rem;border-bottom:1px solid var(--border);position:sticky;top:0;background:rgba(10,10,15,0.94);backdrop-filter:blur(12px);z-index:100}
+  .logo{font-family:'Syne',sans-serif;font-size:1.3rem;font-weight:800}
+  .logo span{color:var(--accent)}
+  .nav-right{display:flex;align-items:center;gap:.75rem;font-size:13px;color:var(--muted)}
+  .nav-avatar{width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:'Syne',sans-serif;font-weight:700;font-size:13px;cursor:pointer;flex-shrink:0;transition:transform .2s}
+  .nav-avatar:hover{transform:scale(1.1)}
+  .badge-pill{background:rgba(124,107,255,0.15);color:var(--accent);padding:3px 10px;border-radius:20px;font-weight:500;font-size:12px;border:1px solid rgba(124,107,255,0.3)}
+  .nav-btn{background:transparent;border:1px solid var(--border2);color:var(--muted);border-radius:8px;padding:6px 14px;font-size:12px;cursor:pointer;font-family:'DM Sans',sans-serif;transition:all .2s}
+  .nav-btn:hover{border-color:var(--accent);color:var(--accent)}
+
+  .screen{display:none}
+  .screen.active{display:block}
+
+  /* LOGIN */
+  #screen-login{max-width:420px;margin:0 auto;padding:5rem 2rem;text-align:center}
+  .login-icon{font-size:3rem;margin-bottom:1rem}
+  .login-title{font-family:'Syne',sans-serif;font-size:1.8rem;font-weight:800;margin-bottom:.4rem}
+  .login-sub{color:var(--muted);margin-bottom:2rem;font-size:.9rem}
+  .auth-tabs{display:flex;background:var(--surface);border-radius:10px;padding:4px;margin-bottom:1.5rem}
+  .auth-tab{flex:1;padding:8px;border:none;background:transparent;color:var(--muted);border-radius:7px;cursor:pointer;font-family:'Syne',sans-serif;font-weight:600;font-size:.85rem;transition:all .2s}
+  .auth-tab.active{background:var(--accent);color:#fff}
+  .input-grp{text-align:left;margin-bottom:.9rem}
+  .input-grp label{display:block;font-size:11px;color:var(--muted);margin-bottom:5px;text-transform:uppercase;letter-spacing:.08em}
+  .input-grp input{width:100%;background:var(--surface);border:1px solid var(--border);color:var(--text);border-radius:10px;padding:11px 14px;font-family:'DM Sans',sans-serif;font-size:.9rem;outline:none;transition:border .2s}
+  .input-grp input:focus{border-color:var(--accent)}
+  .input-grp input::placeholder{color:var(--muted)}
+  .auth-msg{font-size:13px;margin-bottom:.75rem;min-height:18px}
+  .auth-msg.err{color:var(--danger)}
+  .auth-msg.ok{color:var(--accent2)}
+  .full-btn{width:100%;background:var(--accent);color:#fff;border:none;border-radius:10px;padding:12px;font-family:'Syne',sans-serif;font-weight:700;font-size:.95rem;cursor:pointer;transition:all .2s;margin-top:.25rem}
+  .full-btn:hover{background:#9481ff}
+  .divider{display:flex;align-items:center;gap:.75rem;margin:1.25rem 0;color:var(--muted);font-size:12px}
+  .divider::before,.divider::after{content:'';flex:1;height:1px;background:var(--border)}
+  .ghost-btn{width:100%;background:transparent;border:1px solid var(--border2);color:var(--muted);border-radius:10px;padding:10px;font-family:'Syne',sans-serif;font-weight:600;font-size:.85rem;cursor:pointer;transition:all .2s}
+  .ghost-btn:hover{color:var(--text);border-color:var(--border2)}
+
+  /* MENU */
+  #screen-menu{max-width:900px;margin:0 auto;padding:3.5rem 2rem}
+  .hero-label{display:inline-block;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--accent2);font-weight:600;margin-bottom:1.2rem}
+  h1{font-family:'Syne',sans-serif;font-size:clamp(2rem,5vw,3.4rem);font-weight:800;line-height:1.1;margin-bottom:.9rem}
+  h1 em{color:var(--accent);font-style:normal}
+  .hero-sub{color:var(--muted);font-size:.95rem;max-width:520px;margin-bottom:2.5rem}
+  .cat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(195px,1fr));gap:1rem;margin-bottom:2.5rem}
+  .cat-card{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:1.5rem;cursor:pointer;transition:all .2s;position:relative;overflow:hidden}
+  .cat-card::before{content:'';position:absolute;inset:0;background:var(--glow);opacity:0;transition:opacity .25s}
+  .cat-card:hover{border-color:var(--border2);transform:translateY(-2px)}
+  .cat-card:hover::before{opacity:1}
+  .cat-card.sel{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+  .cat-icon{font-size:2rem;margin-bottom:.7rem;display:block}
+  .cat-name{font-family:'Syne',sans-serif;font-weight:700;font-size:.95rem}
+  .cat-count{font-size:12px;color:var(--muted);margin-top:3px}
+  .cat-diff{display:inline-block;font-size:10px;padding:2px 8px;border-radius:10px;margin-top:7px;font-weight:600}
+  .primary-btn{background:var(--accent);color:#fff;border:none;border-radius:10px;padding:12px 30px;font-family:'Syne',sans-serif;font-weight:700;font-size:.9rem;cursor:pointer;transition:all .2s}
+  .primary-btn:hover{background:#9481ff;transform:scale(1.02)}
+  .primary-btn:disabled{opacity:.4;cursor:not-allowed;transform:none}
+  .outline-btn{background:transparent;border:1px solid var(--border2);color:var(--text);border-radius:10px;padding:12px 28px;font-family:'Syne',sans-serif;font-weight:600;font-size:.9rem;cursor:pointer;transition:all .2s}
+  .outline-btn:hover{border-color:var(--accent);color:var(--accent)}
+
+  /* LEADERBOARD */
+  #screen-leaderboard{max-width:720px;margin:0 auto;padding:3.5rem 2rem}
+  .lb-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:2rem;flex-wrap:wrap;gap:1rem}
+  .lb-title{font-family:'Syne',sans-serif;font-size:1.6rem;font-weight:800}
+  .lb-filters{display:flex;gap:.5rem;flex-wrap:wrap}
+  .f-btn{background:var(--surface);border:1px solid var(--border);color:var(--muted);border-radius:8px;padding:6px 13px;font-size:12px;cursor:pointer;font-family:'Syne',sans-serif;font-weight:600;transition:all .2s}
+  .f-btn.on{background:rgba(124,107,255,0.15);border-color:var(--accent);color:var(--accent)}
+  .podium{display:flex;justify-content:center;align-items:flex-end;gap:1rem;margin-bottom:2.5rem}
+  .p-item{text-align:center;flex:1;max-width:160px}
+  .p-av{width:42px;height:42px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:'Syne',sans-serif;font-weight:700;font-size:15px;margin:0 auto 6px;position:relative}
+  .p-crown{position:absolute;top:-18px;left:50%;transform:translateX(-50%);font-size:17px}
+  .p-block{border-radius:10px 10px 0 0;display:flex;align-items:center;justify-content:center;font-family:'Syne',sans-serif;font-weight:800;font-size:1.3rem}
+  .p-name{font-size:12px;font-weight:600;margin-top:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .p-pts{font-size:11px;color:var(--muted)}
+  .lb-tbl{width:100%;border-collapse:separate;border-spacing:0 6px}
+  .lb-row{background:var(--surface);transition:background .2s}
+  .lb-row:hover{background:var(--surface2)}
+  .lb-row.me-row{background:rgba(124,107,255,0.1)}
+  .lb-row td{padding:11px 14px;font-size:13px}
+  .lb-row td:first-child{border-radius:10px 0 0 10px}
+  .lb-row td:last-child{border-radius:0 10px 10px 0}
+  .rk{font-family:'Syne',sans-serif;font-weight:700;font-size:.95rem;color:var(--muted);width:38px}
+  .rk1{color:var(--warn)} .rk2{color:#c0c0d0} .rk3{color:#cd8040}
+  .lb-av{width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:'Syne',sans-serif;font-weight:700;font-size:12px;flex-shrink:0}
+  .lb-name-cell{font-weight:500}
+  .lb-name-cell small{display:block;font-size:11px;color:var(--muted);font-weight:400}
+  .lb-score-cell{font-family:'Syne',sans-serif;font-weight:700;color:var(--accent2);text-align:right}
+  .lb-xp-cell{font-size:11px;color:var(--muted);text-align:right}
+  .lb-empty{text-align:center;padding:3rem;color:var(--muted);font-size:.9rem}
+
+  /* QUIZ */
+  #screen-quiz{max-width:720px;margin:0 auto;padding:3rem 2rem}
+  .q-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:2rem}
+  .q-prog{flex:1;height:5px;background:var(--surface2);border-radius:10px;overflow:hidden;margin:0 1rem}
+  .q-prog-fill{height:100%;background:var(--accent);border-radius:10px;transition:width .5s}
+  .q-ctr{font-size:13px;color:var(--muted);white-space:nowrap}
+  .t-ring{width:44px;height:44px;flex-shrink:0;position:relative;display:flex;align-items:center;justify-content:center}
+  .t-svg{position:absolute;inset:0;transform:rotate(-90deg)}
+  .t-num{font-family:'Syne',sans-serif;font-size:13px;font-weight:700}
+  .q-cat{font-size:11px;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);margin-bottom:.7rem}
+  .q-txt{font-family:'Syne',sans-serif;font-size:1.3rem;font-weight:600;line-height:1.4;margin-bottom:2rem}
+  .choices{display:grid;gap:.75rem}
+  .ch-btn{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:1rem 1.25rem;color:var(--text);text-align:left;cursor:pointer;font-family:'DM Sans',sans-serif;font-size:.95rem;display:flex;align-items:center;gap:12px;transition:all .18s}
+  .ch-btn:hover:not(:disabled){border-color:var(--accent);background:rgba(124,107,255,0.08)}
+  .ch-btn.correct{border-color:var(--accent2);background:rgba(94,245,192,0.1);color:var(--accent2)}
+  .ch-btn.wrong{border-color:var(--danger);background:rgba(255,92,122,0.1);color:var(--danger)}
+  .ch-ltr{width:28px;height:28px;border-radius:8px;background:var(--surface2);display:flex;align-items:center;justify-content:center;font-family:'Syne',sans-serif;font-weight:700;font-size:12px;flex-shrink:0}
+  .ch-btn.correct .ch-ltr{background:rgba(94,245,192,0.2);color:var(--accent2)}
+  .ch-btn.wrong .ch-ltr{background:rgba(255,92,122,0.2);color:var(--danger)}
+  .expl{margin-top:1.25rem;padding:1rem 1.25rem;background:var(--surface);border-radius:12px;border-left:3px solid var(--accent);font-size:.9rem;color:var(--muted);line-height:1.6;display:none}
+  .expl strong{color:var(--text)}
+  .nxt-btn{margin-top:1.5rem;width:100%;background:transparent;border:1px solid var(--border2);color:var(--text);border-radius:10px;padding:12px;font-family:'Syne',sans-serif;font-weight:600;font-size:.9rem;cursor:pointer;transition:all .2s;display:none}
+  .nxt-btn:hover{border-color:var(--accent);color:var(--accent)}
+
+  /* RESULT */
+  #screen-result{max-width:640px;margin:0 auto;padding:4rem 2rem;text-align:center}
+  .s-ring{width:140px;height:140px;margin:0 auto 1.5rem;position:relative;display:flex;align-items:center;justify-content:center}
+  .s-ring svg{position:absolute;inset:0;transform:rotate(-90deg)}
+  .s-big{font-family:'Syne',sans-serif;font-size:2.2rem;font-weight:800}
+  .s-sub{font-size:12px;color:var(--muted)}
+  .xp-pill{display:inline-flex;align-items:center;gap:6px;background:rgba(94,245,192,0.1);border:1px solid rgba(94,245,192,0.2);border-radius:20px;padding:4px 14px;font-size:13px;color:var(--accent2);margin-bottom:1rem}
+  .res-title{font-family:'Syne',sans-serif;font-size:1.8rem;font-weight:800;margin-bottom:.4rem}
+  .res-msg{color:var(--muted);margin-bottom:2rem}
+  .stats-row{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;margin-bottom:2rem}
+  .stat-box{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:1rem}
+  .stat-n{font-family:'Syne',sans-serif;font-size:1.5rem;font-weight:700}
+  .stat-l{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;margin-top:4px}
+  .rev-list{text-align:left;margin-bottom:2rem}
+  .rev-item{display:flex;align-items:flex-start;gap:10px;padding:.7rem 1rem;border-radius:10px;margin-bottom:.4rem;font-size:13px}
+  .rev-item.ok{background:rgba(94,245,192,0.07)}
+  .rev-item.ko{background:rgba(255,92,122,0.07)}
+  .rev-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;margin-top:4px}
+  .rev-item.ok .rev-dot{background:var(--accent2)}
+  .rev-item.ko .rev-dot{background:var(--danger)}
+  .btn-row{display:flex;gap:1rem;justify-content:center;flex-wrap:wrap}
+
+  /* PROFILE MENU */
+  .pm{position:fixed;top:58px;right:1.5rem;background:var(--surface);border:1px solid var(--border2);border-radius:12px;padding:.5rem;min-width:180px;z-index:200;display:none;box-shadow:0 8px 24px rgba(0,0,0,0.4)}
+  .pm.open{display:block}
+  .pm-item{display:flex;align-items:center;gap:10px;padding:.6rem 1rem;border-radius:8px;cursor:pointer;font-size:13px;color:var(--muted);transition:all .2s;border:none;background:none;width:100%;text-align:left;font-family:'DM Sans',sans-serif}
+  .pm-item:hover{background:var(--surface2);color:var(--text)}
+  .pm-item.red:hover{background:rgba(255,92,122,0.1);color:var(--danger)}
+
+  /* TOAST */
+  .toast{position:fixed;bottom:2rem;left:50%;transform:translateX(-50%) translateY(16px);background:var(--surface2);border:1px solid var(--border2);border-radius:12px;padding:.7rem 1.4rem;font-size:13px;color:var(--text);opacity:0;transition:all .3s;z-index:999;pointer-events:none;white-space:nowrap}
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="logo">Quiz<span>Nesia</span></div>
+  <div class="nav-right">
+    <span id="nav-xp" style="display:none">⚡ <strong id="xp-val">0</strong> XP</span>
+    <span class="badge-pill" id="streak-badge" style="display:none">🔥 <span id="streak-val">0</span></span>
+    <button class="nav-btn" id="nav-lb" onclick="showLeaderboard()" style="display:none">🏆 Papan Skor</button>
+    <div class="nav-avatar" id="nav-av" onclick="togglePM()" style="display:none"></div>
+    <button class="nav-btn" id="nav-login" onclick="showScreen('screen-login')">Masuk</button>
+  </div>
+</nav>
+
+<div class="pm" id="pm">
+  <div style="padding:.5rem 1rem .75rem;border-bottom:1px solid var(--border);margin-bottom:.25rem">
+    <div id="pm-name" style="font-weight:600;font-size:14px"></div>
+    <div id="pm-xp" style="font-size:12px;color:var(--muted)"></div>
+  </div>
+  <button class="pm-item" onclick="showScreen('screen-menu');closePM()">🏠 Beranda</button>
+  <button class="pm-item" onclick="showLeaderboard();closePM()">🏆 Papan Skor</button>
+  <button class="pm-item red" onclick="logout()">↩ Keluar</button>
+</div>
+
+<!-- LOGIN -->
+<div id="screen-login" class="screen active">
+  <div class="login-icon">🎓</div>
+  <div class="login-title">Selamat Datang!</div>
+  <div class="login-sub">Masuk atau daftar untuk menyimpan skor di papan peringkat.</div>
+  <div class="auth-tabs">
+    <button class="auth-tab active" id="tab-in" onclick="setTab('in')">Masuk</button>
+    <button class="auth-tab" id="tab-up" onclick="setTab('up')">Daftar</button>
+  </div>
+  <div class="auth-msg err" id="auth-err"></div>
+  <div id="reg-name" class="input-grp" style="display:none">
+    <label>Nama Lengkap</label>
+    <input type="text" id="inp-name" placeholder="Nama kamu" />
+  </div>
+  <div class="input-grp">
+    <label>Username</label>
+    <input type="text" id="inp-user" placeholder="contoh: budi123" />
+  </div>
+  <div class="input-grp">
+    <label>Password</label>
+    <input type="password" id="inp-pass" placeholder="Minimal 4 karakter" onkeydown="if(event.key==='Enter')doAuth()" />
+  </div>
+  <button class="full-btn" id="auth-btn" onclick="doAuth()">Masuk →</button>
+  <div class="divider">atau</div>
+  <button class="ghost-btn" onclick="guestLogin()">Lanjutkan sebagai Tamu (skor tidak tersimpan)</button>
+</div>
+
+<!-- MENU -->
+<div id="screen-menu" class="screen">
+  <span class="hero-label">✦ Platform Belajar Interaktif</span>
+  <h1>Uji Pengetahuanmu,<br><em>Raih Nilai Terbaik</em></h1>
+  <p class="hero-sub">Pilih topik favoritmu dan mulai kuis 10 soal dengan timer, pembahasan, dan skor real-time.</p>
+  <div class="cat-grid" id="cat-grid"></div>
+  <div style="display:flex;gap:1rem;flex-wrap:wrap">
+    <button class="primary-btn" id="start-btn" disabled onclick="startQuiz()">Mulai Kuis →</button>
+    <button class="outline-btn" onclick="showLeaderboard()">🏆 Papan Skor</button>
+  </div>
+</div>
+
+<!-- LEADERBOARD -->
+<div id="screen-leaderboard" class="screen">
+  <div class="lb-top">
+    <div class="lb-title">🏆 Papan Skor</div>
+    <div class="lb-filters">
+      <button class="f-btn on" data-f="all" onclick="setFilter('all')">Semua</button>
+      <button class="f-btn" data-f="ipa" onclick="setFilter('ipa')">🔬 IPA</button>
+      <button class="f-btn" data-f="math" onclick="setFilter('math')">📐 Mat</button>
+      <button class="f-btn" data-f="geo" onclick="setFilter('geo')">🌍 Geo</button>
+      <button class="f-btn" data-f="tech" onclick="setFilter('tech')">💻 Tech</button>
+    </div>
+  </div>
+  <div id="podium-wrap"></div>
+  <table class="lb-tbl"><tbody id="lb-body"></tbody></table>
+  <div style="margin-top:2rem">
+    <button class="outline-btn" onclick="showScreen('screen-menu')">← Kembali</button>
+  </div>
+</div>
+
+<!-- QUIZ -->
+<div id="screen-quiz" class="screen">
+  <div class="q-header">
+    <div class="t-ring">
+      <svg class="t-svg" viewBox="0 0 44 44">
+        <circle cx="22" cy="22" r="18" fill="none" stroke="#1c1c26" stroke-width="4"/>
+        <circle id="t-circle" cx="22" cy="22" r="18" fill="none" stroke="#7c6bff" stroke-width="4" stroke-dasharray="113.1" stroke-dashoffset="0" stroke-linecap="round" style="transition:stroke-dashoffset 1s linear"/>
+      </svg>
+      <span class="t-num" id="t-num">15</span>
+    </div>
+    <div class="q-prog"><div class="q-prog-fill" id="q-fill"></div></div>
+    <div class="q-ctr" id="q-ctr"></div>
+  </div>
+  <div class="q-cat" id="q-cat"></div>
+  <div class="q-txt" id="q-txt"></div>
+  <div class="choices" id="choices"></div>
+  <div class="expl" id="expl"></div>
+  <button class="nxt-btn" id="nxt-btn">Soal Berikutnya →</button>
+</div>
+
+<!-- RESULT -->
+<div id="screen-result" class="screen">
+  <div class="s-ring">
+    <svg viewBox="0 0 140 140" width="140" height="140">
+      <circle cx="70" cy="70" r="60" fill="none" stroke="#1c1c26" stroke-width="10"/>
+      <circle id="s-arc" cx="70" cy="70" r="60" fill="none" stroke="#7c6bff" stroke-width="10" stroke-dasharray="376.99" stroke-dashoffset="376.99" stroke-linecap="round"/>
+    </svg>
+    <div><div class="s-big" id="s-pct">0%</div><div class="s-sub">skor</div></div>
+  </div>
+  <div class="xp-pill" id="xp-pill" style="display:none">⚡ +<span id="xp-earned">0</span> XP diperoleh!</div>
+  <div class="res-title" id="res-title"></div>
+  <div class="res-msg" id="res-msg"></div>
+  <div class="stats-row">
+    <div class="stat-box"><div class="stat-n" id="s-ok" style="color:var(--accent2)">0</div><div class="stat-l">Benar</div></div>
+    <div class="stat-box"><div class="stat-n" id="s-ko" style="color:var(--danger)">0</div><div class="stat-l">Salah</div></div>
+    <div class="stat-box"><div class="stat-n" id="s-avg" style="color:var(--accent)">0s</div><div class="stat-l">Rata waktu</div></div>
+  </div>
+  <div class="rev-list" id="rev-list"></div>
+  <div class="btn-row">
+    <button class="outline-btn" onclick="restartSame()">Ulangi Topik</button>
+    <button class="outline-btn" onclick="showLeaderboard()">🏆 Papan Skor</button>
+    <button class="primary-btn" onclick="showScreen('screen-menu')">Topik Lain</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const CATS = [
+  {id:'ipa',name:'Sains & IPA',icon:'🔬',diff:'Menengah',dc:'rgba(255,179,71,0.15)',dt:'#ffb347',glow:'radial-gradient(ellipse at top left,rgba(94,245,192,0.06) 0%,transparent 70%)',
+    qs:[
+      {q:'Planet terbesar di tata surya?',c:['Mars','Jupiter','Saturnus','Uranus'],a:1,e:'Jupiter adalah planet terbesar dengan diameter ~142.984 km.'},
+      {q:'Gas paling banyak di atmosfer bumi?',c:['Oksigen','Karbondioksida','Nitrogen','Helium'],a:2,e:'Nitrogen (N₂) menyusun ~78% atmosfer bumi.'},
+      {q:'Jumlah tulang manusia dewasa?',c:['186','206','216','226'],a:1,e:'Manusia dewasa memiliki 206 tulang.'},
+      {q:'Simbol kimia untuk emas?',c:['Ag','Fe','Au','Pb'],a:2,e:'Au dari bahasa Latin "Aurum" = emas.'},
+      {q:'Proses tumbuhan membuat makanan sendiri?',c:['Respirasi','Fotosintesis','Fermentasi','Transpirasi'],a:1,e:'Fotosintesis menggunakan cahaya matahari, air, dan CO₂.'},
+      {q:'Kecepatan cahaya di ruang hampa?',c:['300.000 km/s','150.000 km/s','600.000 km/s','30.000 km/s'],a:0,e:'Kecepatan cahaya ≈ 299.792.458 m/s ≈ 300.000 km/s.'},
+      {q:'Organ yang memproduksi insulin?',c:['Hati','Ginjal','Pankreas','Limpa'],a:2,e:'Pankreas menghasilkan insulin pengatur gula darah.'},
+      {q:'Proses air berubah menjadi uap?',c:['Kondensasi','Evaporasi','Sublimasi','Deposisi'],a:1,e:'Evaporasi = perubahan air (cair) menjadi uap.'},
+      {q:'Jumlah kromosom sel manusia normal?',c:['23','44','46','48'],a:2,e:'Sel manusia memiliki 46 kromosom (23 pasang).'},
+      {q:'Unsur paling melimpah di kerak bumi?',c:['Silikon','Besi','Aluminium','Oksigen'],a:3,e:'Oksigen ~46% massa kerak bumi.'},
+    ]},
+  {id:'math',name:'Matematika',icon:'📐',diff:'Menantang',dc:'rgba(255,92,122,0.15)',dt:'#ff5c7a',glow:'radial-gradient(ellipse at top right,rgba(124,107,255,0.08) 0%,transparent 70%)',
+    qs:[
+      {q:'Nilai dari √144?',c:['10','11','12','13'],a:2,e:'12 × 12 = 144, sehingga √144 = 12.'},
+      {q:'Sudut dalam segitiga sama sisi?',c:['45°','60°','90°','120°'],a:1,e:'Setiap sudut = 60°, total 180°.'},
+      {q:'Jika 3x + 7 = 22, nilai x?',c:['3','5','6','7'],a:1,e:'3x = 15, maka x = 5.'},
+      {q:'KPK dari 4 dan 6?',c:['8','10','12','24'],a:2,e:'KPK dari 4 dan 6 adalah 12.'},
+      {q:'Luas lingkaran r=7 cm (π≈22/7)?',c:['44 cm²','154 cm²','48 cm²','176 cm²'],a:1,e:'π×r² = (22/7)×49 = 154 cm².'},
+      {q:'Hasil 15% × 200?',c:['25','30','35','40'],a:1,e:'0,15 × 200 = 30.'},
+      {q:'Bilangan prima 1–20 yang benar?',c:['2,3,5,7,11,13,17,19','1,3,5,7,11,13,17,19','2,4,6,8,11,13','2,3,5,7,9,11'],a:0,e:'1 bukan prima. Prima 1-20: 2,3,5,7,11,13,17,19.'},
+      {q:'Volume kubus sisi 5 cm?',c:['25 cm³','75 cm³','100 cm³','125 cm³'],a:3,e:'Volume = sisi³ = 125 cm³.'},
+      {q:'Nilai dari 2⁸?',c:['128','256','512','64'],a:1,e:'2⁸ = 256.'},
+      {q:'Keliling persegi panjang 8×5?',c:['26','36','40','13'],a:0,e:'Keliling = 2×(8+5) = 26.'},
+    ]},
+  {id:'geo',name:'Geografi',icon:'🌍',diff:'Mudah',dc:'rgba(94,245,192,0.15)',dt:'#5ef5c0',glow:'radial-gradient(ellipse at bottom left,rgba(94,245,192,0.07) 0%,transparent 70%)',
+    qs:[
+      {q:'Ibu kota Indonesia?',c:['Surabaya','Bandung','Jakarta','Medan'],a:2,e:'Jakarta adalah ibu kota Indonesia.'},
+      {q:'Gunung tertinggi di dunia?',c:['Gunung Rinjani','Gunung Everest','Mont Blanc','Kilimanjaro'],a:1,e:'Mount Everest 8.848,86 m.'},
+      {q:'Benua terluas di dunia?',c:['Afrika','Amerika','Eropa','Asia'],a:3,e:'Asia ~44,6 juta km².'},
+      {q:'Sungai terpanjang di dunia?',c:['Amazon','Nil','Yangtze','Mississippi'],a:1,e:'Sungai Nil ~6.650 km.'},
+      {q:'Negara berpenduduk terbanyak saat ini?',c:['Amerika Serikat','Rusia','India','China'],a:2,e:'India melampaui China sejak 2023.'},
+      {q:'Samudra terluas di dunia?',c:['Atlantik','Hindia','Pasifik','Arktik'],a:2,e:'Samudra Pasifik ~165 juta km².'},
+      {q:'Negara dengan wilayah terluas?',c:['Kanada','China','Amerika Serikat','Rusia'],a:3,e:'Rusia ~17,1 juta km².'},
+      {q:'Ibu kota Australia?',c:['Sydney','Melbourne','Canberra','Brisbane'],a:2,e:'Canberra, bukan Sydney.'},
+      {q:'Gunung berapi paling aktif di Indonesia?',c:['Merapi','Semeru','Krakatau','Bromo'],a:0,e:'Gunung Merapi, Jawa Tengah.'},
+      {q:'Selat yang memisahkan Jawa dan Sumatera?',c:['Selat Lombok','Selat Malaka','Selat Sunda','Selat Madura'],a:2,e:'Selat Sunda.'},
+    ]},
+  {id:'tech',name:'Teknologi',icon:'💻',diff:'Menantang',dc:'rgba(255,92,122,0.15)',dt:'#ff5c7a',glow:'radial-gradient(ellipse at top,rgba(124,107,255,0.08) 0%,transparent 70%)',
+    qs:[
+      {q:'Singkatan HTML?',c:['High Text Markup Language','HyperText Markup Language','HyperTool Markup Language','Hyperlink Text Making Language'],a:1,e:'HyperText Markup Language.'},
+      {q:'Pendiri Microsoft?',c:['Steve Jobs','Elon Musk','Bill Gates & Paul Allen','Mark Zuckerberg'],a:2,e:'Bill Gates dan Paul Allen (1975).'},
+      {q:'Kepanjangan CPU?',c:['Central Processing Unit','Computer Power Unit','Central Program Unit','Computer Processing Unit'],a:0,e:'Central Processing Unit.'},
+      {q:'Bahasa "Write Once, Run Anywhere"?',c:['Python','C++','Java','JavaScript'],a:2,e:'Java menggunakan JVM.'},
+      {q:'Nilai desimal dari biner 1010?',c:['8','9','10','12'],a:2,e:'8+2 = 10.'},
+      {q:'Protokol pengiriman email?',c:['HTTP','FTP','SMTP','SSH'],a:2,e:'SMTP = Simple Mail Transfer Protocol.'},
+      {q:'Singkatan RAM?',c:['Random Access Memory','Read Access Memory','Random Available Memory','Read Available Memory'],a:0,e:'Random Access Memory.'},
+      {q:'Pencipta World Wide Web?',c:['Bill Gates','Tim Berners-Lee','Linus Torvalds','Dennis Ritchie'],a:1,e:'Tim Berners-Lee, 1989.'},
+      {q:'Fungsi tag <title> dalam HTML?',c:['Teks besar','Judul tab browser','Hyperlink','Warna teks'],a:1,e:'Menentukan judul halaman di tab browser.'},
+      {q:'Singkatan CSS?',c:['Creative Style Sheets','Computer Style Sheets','Cascading Style Sheets','Colorful Style Sheets'],a:2,e:'Cascading Style Sheets.'},
+    ]},
+];
+
+const AVC = [
+  ['#7c6bff','#fff'],['#5ef5c0','#0d2a22'],['#ff6b9d','#fff'],
+  ['#ffb347','#1a0a00'],['#5bc0eb','#0a1e2a'],['#e040fb','#fff']
+];
+
+// State
+let user = null;
+let selCat = null;
+let qIdx=0, score=0, answered=false, timerInt=null, tLeft=15, totTime=0;
+let res=[], sXP=0, streak=0, lbFilter='all';
+
+// Storage (localStorage)
+function loadUsers(){ try{return JSON.parse(localStorage.getItem('qn_u'))||{};}catch{return{};} }
+function saveUsers(u){ localStorage.setItem('qn_u',JSON.stringify(u)); }
+function loadLB(){ try{return JSON.parse(localStorage.getItem('qn_lb'))||[];}catch{return[];} }
+function saveLB(lb){ localStorage.setItem('qn_lb',JSON.stringify(lb)); }
+
+// Auth
+let authTab = 'in';
+function setTab(t){
+  authTab=t;
+  document.getElementById('tab-in').classList.toggle('active',t==='in');
+  document.getElementById('tab-up').classList.toggle('active',t==='up');
+  document.getElementById('reg-name').style.display=t==='up'?'block':'none';
+  document.getElementById('auth-btn').textContent=t==='in'?'Masuk →':'Daftar →';
+  document.getElementById('auth-err').textContent='';
+}
+
+function doAuth(){
+  const un=document.getElementById('inp-user').value.trim();
+  const pw=document.getElementById('inp-pass').value;
+  const nm=document.getElementById('inp-name').value.trim();
+  const err=document.getElementById('auth-err');
+  if(!un||!pw){err.textContent='Username dan password wajib diisi.';return;}
+  if(pw.length<4){err.textContent='Password minimal 4 karakter.';return;}
+  const users=loadUsers();
+  if(authTab==='up'){
+    if(!nm){err.textContent='Nama lengkap wajib diisi.';return;}
+    if(users[un]){err.textContent='Username sudah digunakan.';return;}
+    const ai=Math.floor(Math.random()*AVC.length);
+    users[un]={pw,nm,xp:0,ai};
+    saveUsers(users);
+    loginAs(un,users[un]);
+  } else {
+    const u=users[un];
+    if(!u||u.pw!==pw){err.textContent='Username atau password salah.';return;}
+    loginAs(un,u);
+  }
+}
+
+function loginAs(un,ud){
+  user={un,nm:ud.nm,guest:false,xp:ud.xp||0,ai:ud.ai||0};
+  afterLogin();
+}
+
+function guestLogin(){
+  user={un:'tamu_'+Date.now(),nm:'Tamu',guest:true,xp:0,ai:0};
+  afterLogin();
+}
+
+function afterLogin(){
+  refreshNav();
+  showScreen('screen-menu');
+  toast('👋 Halo, '+user.nm+'!');
+}
+
+function logout(){
+  user=null; selCat=null; closePM();
+  ['nav-av','nav-lb','nav-xp','streak-badge'].forEach(id=>{
+    const el=document.getElementById(id);
+    if(el)el.style.display='none';
+  });
+  document.getElementById('nav-login').style.display='';
+  document.getElementById('inp-user').value='';
+  document.getElementById('inp-pass').value='';
+  document.getElementById('auth-err').textContent='';
+  showScreen('screen-login');
+}
+
+function refreshNav(){
+  if(!user)return;
+  const [bg,fg]=AVC[user.ai%AVC.length];
+  const av=document.getElementById('nav-av');
+  av.style.display='flex';av.style.background=bg;av.style.color=fg;
+  av.textContent=user.nm.charAt(0).toUpperCase();
+  document.getElementById('nav-lb').style.display='';
+  document.getElementById('nav-login').style.display='none';
+  document.getElementById('pm-name').textContent=user.nm+(user.guest?' (Tamu)':'');
+  document.getElementById('pm-xp').textContent='⚡ '+user.xp+' XP total';
+  if(user.xp>0){
+    document.getElementById('nav-xp').style.display='';
+    document.getElementById('xp-val').textContent=user.xp;
+  }
+}
+
+function togglePM(){document.getElementById('pm').classList.toggle('open');}
+function closePM(){document.getElementById('pm').classList.remove('open');}
+document.addEventListener('click',e=>{if(!e.target.closest('#nav-av')&&!e.target.closest('#pm'))closePM();});
+
+// Screens
+function showScreen(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+// Menu
+function buildMenu(){
+  const g=document.getElementById('cat-grid');
+  CATS.forEach(cat=>{
+    const d=document.createElement('div');
+    d.className='cat-card';d.style.setProperty('--glow',cat.glow);
+    d.innerHTML=`<span class="cat-icon">${cat.icon}</span><div class="cat-name">${cat.name}</div><div class="cat-count">10 soal</div><div class="cat-diff" style="background:${cat.dc};color:${cat.dt}">${cat.diff}</div>`;
+    d.onclick=()=>{
+      document.querySelectorAll('.cat-card').forEach(c=>c.classList.remove('sel'));
+      d.classList.add('sel');selCat=cat.id;
+      document.getElementById('start-btn').disabled=false;
+    };
+    g.appendChild(d);
+  });
+}
+
+// Leaderboard
+function showLeaderboard(){
+  lbFilter='all';
+  document.querySelectorAll('.f-btn').forEach(b=>b.classList.remove('on'));
+  document.querySelector('[data-f="all"]').classList.add('on');
+  renderLB(); showScreen('screen-leaderboard');
+}
+
+function setFilter(f){
+  lbFilter=f;
+  document.querySelectorAll('.f-btn').forEach(b=>b.classList.remove('on'));
+  document.querySelector('[data-f="'+f+'"]').classList.add('on');
+  renderLB();
+}
+
+function renderLB(){
+  let lb=loadLB();
+  if(lbFilter!=='all') lb=lb.filter(e=>e.cat===lbFilter);
+  lb.sort((a,b)=>b.score!==a.score?b.score-a.score:b.xp-a.xp);
+  // deduplicate per user (keep best)
+  const seen={};
+  lb=lb.filter(e=>{
+    if(!seen[e.un]||e.score>seen[e.un]){seen[e.un]=e.score;return true;}
+    return false;
+  });
+  lb.sort((a,b)=>b.score!==a.score?b.score-a.score:b.xp-a.xp);
+
+  // Podium
+  const pw=document.getElementById('podium-wrap');
+  if(lb.length>=2){
+    const ord=lb.length>=3?[lb[1],lb[0],lb[2]]:[null,lb[0],lb[1]];
+    const hh=['80px','110px','60px'];
+    const bg2=['rgba(192,192,208,0.15)','rgba(255,179,71,0.18)','rgba(205,128,64,0.15)'];
+    pw.innerHTML='<div class="podium">'+ord.map((p,i)=>{
+      if(!p)return'<div class="p-item"></div>';
+      const [avbg,avfg]=AVC[p.ai%AVC.length];
+      const rk=lb.indexOf(p)+1;
+      return`<div class="p-item">
+        <div class="p-av" style="background:${avbg};color:${avfg}">
+          ${i===1?'<div class="p-crown">👑</div>':''}
+          ${p.nm.charAt(0).toUpperCase()}
+        </div>
+        <div class="p-block" style="height:${hh[i]};background:${bg2[i]}">#${rk}</div>
+        <div class="p-name">${p.nm}</div>
+        <div class="p-pts">${p.score}% · ${p.xp} XP</div>
+      </div>`;
+    }).join('')+'</div>';
+  } else pw.innerHTML='';
+
+  const tb=document.getElementById('lb-body');
+  if(!lb.length){
+    tb.innerHTML='<tr><td colspan="4"><div class="lb-empty">Belum ada skor. Jadilah yang pertama! 🚀</div></td></tr>';
+    return;
+  }
+  const medals=['🥇','🥈','🥉'];
+  tb.innerHTML=lb.map((e,i)=>{
+    const rk=i+1;
+    const rkc=rk<=3?'rk'+(rk):'';
+    const isMe=user&&e.un===user.un;
+    const [bg,fg]=AVC[e.ai%AVC.length];
+    const catIco=CATS.find(c=>c.id===e.cat)?.icon||'';
+    return`<tr class="lb-row${isMe?' me-row':''}">
+      <td><span class="rk ${rkc}">${rk<=3?medals[rk-1]:rk}</span></td>
+      <td><div style="display:flex;align-items:center;gap:10px">
+        <div class="lb-av" style="background:${bg};color:${fg}">${e.nm.charAt(0).toUpperCase()}</div>
+        <div class="lb-name-cell">${e.nm}${isMe?' <span style="color:var(--accent);font-size:11px">(kamu)</span>':''}
+          <small>${e.un}</small></div>
+      </div></td>
+      <td class="lb-score-cell">${e.score}% ${catIco}</td>
+      <td class="lb-xp-cell">⚡ ${e.xp} XP</td>
+    </tr>`;
+  }).join('');
+}
+
+function saveScore(pct,xp,catId){
+  if(!user||user.guest)return;
+  const lb=loadLB();
+  lb.push({un:user.un,nm:user.nm,ai:user.ai,score:pct,xp,cat:catId,ts:Date.now()});
+  saveLB(lb);
+  const users=loadUsers();
+  if(users[user.un]){
+    users[user.un].xp=(users[user.un].xp||0)+xp;
+    saveUsers(users);
+    user.xp=users[user.un].xp;
+    document.getElementById('xp-val').textContent=user.xp;
+    document.getElementById('nav-xp').style.display='';
+    document.getElementById('pm-xp').textContent='⚡ '+user.xp+' XP total';
+  }
+}
+
+// Quiz
+function startQuiz(){
+  const cat=CATS.find(c=>c.id===selCat);if(!cat)return;
+  qIdx=0;score=0;answered=false;totTime=0;res=[];sXP=0;streak=0;
+  showScreen('screen-quiz');
+  renderQ(cat);
+}
+
+function renderQ(cat){
+  const q=cat.qs[qIdx],total=cat.qs.length;
+  document.getElementById('q-fill').style.width=(qIdx/total*100)+'%';
+  document.getElementById('q-ctr').textContent=`${qIdx+1} / ${total}`;
+  document.getElementById('q-cat').textContent=cat.icon+' '+cat.name;
+  document.getElementById('q-txt').textContent=q.q;
+  const ch=document.getElementById('choices');ch.innerHTML='';
+  ['A','B','C','D'].forEach((l,i)=>{
+    const b=document.createElement('button');b.className='ch-btn';
+    b.innerHTML=`<span class="ch-ltr">${l}</span>${q.c[i]}`;
+    b.onclick=()=>checkAns(i,q,cat);
+    ch.appendChild(b);
+  });
+  document.getElementById('expl').style.display='none';
+  document.getElementById('nxt-btn').style.display='none';
+  answered=false;
+  startTimer(cat);
+}
+
+function startTimer(cat){
+  clearInterval(timerInt);tLeft=15;
+  const circ=document.getElementById('t-circle'),numEl=document.getElementById('t-num');
+  function tick(){
+    numEl.textContent=tLeft;
+    circ.style.strokeDashoffset=113.1*(1-tLeft/15);
+    circ.style.stroke=tLeft<=5?'#ff5c7a':'#7c6bff';
+    if(tLeft<=0){
+      clearInterval(timerInt);
+      if(!answered){
+        answered=true;totTime+=15;
+        res.push({q:cat.qs[qIdx].q,ok:false});
+        document.querySelectorAll('.ch-btn')[cat.qs[qIdx].a].classList.add('correct');
+        const ex=document.getElementById('expl');
+        ex.innerHTML=`<strong>⏰ Waktu habis!</strong> ${cat.qs[qIdx].e}`;
+        ex.style.display='block';
+        setupNxt(cat);
+      }
+    }
+    tLeft--;
+  }
+  tick();timerInt=setInterval(tick,1000);
+}
+
+function checkAns(idx,q,cat){
+  if(answered)return;
+  answered=true;clearInterval(timerInt);
+  const el=15-tLeft;totTime+=el;
+  const btns=document.querySelectorAll('.ch-btn');
+  const ok=idx===q.a;
+  btns.forEach(b=>b.disabled=true);
+  if(ok){btns[idx].classList.add('correct');score++;streak++;sXP+=10+(tLeft>10?5:0);}
+  else{btns[idx].classList.add('wrong');btns[q.a].classList.add('correct');streak=0;}
+  res.push({q:q.q,ok});
+  const ex=document.getElementById('expl');
+  ex.innerHTML=`<strong>${ok?'✅ Benar!':'❌ Kurang tepat.'}</strong> ${q.e}`;
+  ex.style.display='block';
+  if(streak>=2){
+    document.getElementById('streak-badge').style.display='';
+    document.getElementById('streak-val').textContent=streak;
+  }
+  setupNxt(cat);
+}
+
+function setupNxt(cat){
+  const btn=document.getElementById('nxt-btn');
+  btn.style.display='block';
+  const total=cat.qs.length;
+  btn.textContent=qIdx+1<total?'Soal Berikutnya →':'Lihat Hasil →';
+  btn.onclick=()=>{qIdx++;qIdx<total?renderQ(cat):showResult(cat);};
+}
+
+function showResult(cat){
+  clearInterval(timerInt);
+  const pct=Math.round(score/cat.qs.length*100);
+  const avg=res.length?Math.round(totTime/res.length):0;
+  saveScore(pct,sXP,cat.id);
+  showScreen('screen-result');
+  document.getElementById('s-pct').textContent=pct+'%';
+  document.getElementById('s-ok').textContent=score;
+  document.getElementById('s-ko').textContent=cat.qs.length-score;
+  document.getElementById('s-avg').textContent=avg+'s';
+  if(sXP>0){document.getElementById('xp-pill').style.display='';document.getElementById('xp-earned').textContent=sXP;}
+  const tt=[[90,'🏆 Luar Biasa!','Kamu menguasai topik ini! Terus pertahankan.'],[70,'👏 Bagus Sekali!','Hampir sempurna!'],[50,'💪 Cukup Baik','Pelajari lagi yang sulit.'],[0,'📚 Ayo Belajar Lagi!','Jangan menyerah!']];
+  const t=tt.find(([m])=>pct>=m);
+  document.getElementById('res-title').textContent=t[1];
+  document.getElementById('res-msg').textContent=t[2];
+  setTimeout(()=>{
+    const a=document.getElementById('s-arc');
+    a.style.transition='stroke-dashoffset 1.2s ease';
+    a.style.strokeDashoffset=376.99*(1-pct/100);
+    a.style.stroke=pct>=70?'#5ef5c0':pct>=50?'#7c6bff':'#ff5c7a';
+  },100);
+  document.getElementById('rev-list').innerHTML=res.map(r=>`<div class="rev-item ${r.ok?'ok':'ko'}"><div class="rev-dot"></div><div>${r.q}</div></div>`).join('');
+  toast(user&&!user.guest?'✅ Skor disimpan ke papan peringkat!':'💡 Daftar akun untuk simpan skor!');
+}
+
+function restartSame(){
+  score=0;qIdx=0;res=[];totTime=0;sXP=0;streak=0;
+  showScreen('screen-quiz');
+  renderQ(CATS.find(c=>c.id===selCat));
+}
+
+function toast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg;t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),3200);
+}
+
+buildMenu();
+</script>
+</body>
+</html>
